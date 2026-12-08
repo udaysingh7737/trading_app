@@ -70,7 +70,13 @@ class FeedSettingsSheet extends StatelessWidget {
                 title: const Text('Feed running'),
                 subtitle: const Text('Pause to freeze all prices'),
                 value: status == FeedStatus.live,
-                onChanged: (on) => on ? feed.start() : feed.pause(),
+                onChanged: (on) {
+                  if (on) {
+                    feed.start();
+                  } else {
+                    feed.pause();
+                  }
+                },
               ),
             ),
             const Divider(),
