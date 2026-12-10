@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/app_services.dart';
 import '../../../app/theme.dart';
 import '../../../core/money/inr_format.dart';
+import '../../../core/widgets/company_logo.dart';
+import '../../../core/widgets/haptics.dart';
 import '../../../market/instrument.dart';
 import '../../../market/quote.dart';
 
@@ -62,8 +64,10 @@ class StockPickerSheet extends StatelessWidget {
                     children: [
                       for (final instrument in Instruments.all)
                         CheckboxListTile(
+                          secondary: CompanyLogo(symbol: instrument.symbol, size: 32),
                           value: watchlist.contains(instrument.symbol),
                           onChanged: (checked) {
+                            Haptics.selection();
                             if (checked == true) {
                               controller.addSymbol(watchlistId, instrument.symbol);
                             } else {

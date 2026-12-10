@@ -12,6 +12,13 @@
 .swiftpm/
 migrate_working_dir/
 
+# Environment & secrets
+.env
+.env.*
+key.properties
+**/*.keystore
+**/*.jks
+
 # IntelliJ / VS Code
 *.iml
 *.ipr
@@ -22,19 +29,33 @@ migrate_working_dir/
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Pods/
+**/ios/.symlinks/
+**/macos/Flutter/ephemeral/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
 /build/
 /coverage/
 
-# Symbolication / obfuscation
+# Symbolication / obfuscation / build outputs
 app.*.symbols
 app.*.map.json
+*.apk
+*.aab
+*.ipa
 
-# Android Studio release artifacts
+# Android / Gradle generated artifacts
+/android/.gradle/
+/android/.cxx/
+/android/local.properties
+/android/captures/
 /android/app/debug
 /android/app/profile
 /android/app/release

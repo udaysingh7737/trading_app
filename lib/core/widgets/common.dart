@@ -23,7 +23,11 @@ class ChangeText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.forSign(change.paise.sign);
+    final palette = AppPalette.of(context);
+    final sign = change.paise.sign;
+    final color = sign > 0
+        ? palette.gainText
+        : (sign < 0 ? palette.lossText : palette.textSecondary);
     return Text(
       '${formatInr(change, signed: true, symbol: showRupeeSymbol)} '
       '(${formatPercent(percent)})',
@@ -32,6 +36,163 @@ class ChangeText extends StatelessWidget {
       overflow: TextOverflow.fade,
       softWrap: false,
       style: AppText.numeric.merge(style).copyWith(color: color),
+    );
+  }
+}
+
+/// Pill badge `▲ +2.25 (+0.13%)` or `▼ -4.55 (-0.35%)` matching the dark
+/// trading UI.
+class ChangeBadge extends StatelessWidget {
+  const ChangeBadge({
+    super.key,
+    required this.change,
+    required this.percent,
+    this.showRupeeSymbol = false,
+    this.fontSize = 11,
+  });
+
+  final Money change;
+  final Percent percent;
+  final bool showRupeeSymbol;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final sign = change.paise.sign;
+    final bgColor = AppColors.forSign(sign);
+    final fgColor = sign > 0
+        ? palette.gainText
+        : (sign < 0 ? palette.lossText : palette.textSecondary);
+    final arrow = sign > 0 ? '▲ ' : (sign < 0 ? '▼ ' : '');
+    final text =
+        '$arrow${formatInr(change, signed: true, symbol: showRupeeSymbol)} '
+        '(${formatPercent(percent)})';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor.withValues(alpha: palette.isLight ? 0.14 : 0.16),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: AppText.numeric.copyWith(
+          color: fgColor,
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+          height: 1.25,
+        ),
+      ),
+    );
+  }
+}
+
+/// Soft blended glass squircle button used in screen headers (search, alerts, etc.).
+class CircleActionButton extends StatelessWidget {
+  const CircleActionButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.active = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final radius = BorderRadius.circular(13);
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: active
+            ? AppColors.accentGlow.withValues(alpha: 0.16)
+            : palette.surfaceElevated.withValues(
+                alpha: palette.isLight ? 0.78 : 0.65,
+              ),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: active
+                ? palette.accent.withValues(alpha: 0.45)
+                : palette.border.withValues(alpha: 0.65),
+          ),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: radius,
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(
+              icon,
+              size: 18,
+              color: active ? palette.accent : palette.textPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Blended ambient-gradient header container for top-level tab AppBars.
+class BlendedHeader extends StatelessWidget {
+  const BlendedHeader({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.accent.withValues(alpha: palette.isLight ? 0.06 : 0.09),
+            palette.background.withValues(alpha: 0.0),
+          ],
+        ),
+      ),
+      child: SafeArea(bottom: false, child: child),
+    );
+  }
+}
+
+/// Glowing status dot for LIVE / PAUSED indicators.
+class LiveDot extends StatelessWidget {
+  const LiveDot({super.key, required this.live});
+
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = live ? AppPalette.of(context).accent : Colors.amber;
+    return Container(
+      width: 16,
+      height: 16,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.2),
+      ),
+      child: Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+        ),
+      ),
     );
   }
 }
@@ -149,18 +310,29 @@ class DetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
-          Text(
-            value,
-            style: AppText.numeric
-                .merge(emphasize ? theme.textTheme.titleMedium : theme.textTheme.bodyMedium)
-                .copyWith(
-                  color: valueColor,
-                  fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
-                ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                style: AppText.numeric
+                    .merge(emphasize
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.bodyMedium)
+                    .copyWith(
+                      color: valueColor,
+                      fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
+                    ),
+              ),
+            ),
           ),
         ],
       ),

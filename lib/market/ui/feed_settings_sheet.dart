@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/app_services.dart';
 import '../market_feed.dart';
@@ -82,7 +83,7 @@ class FeedSettingsSheet extends StatelessWidget {
             const Divider(),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.restart_alt),
+              leading: const Icon(LucideIcons.rotateCcw, size: 20),
               title: const Text('Reset wallet & holdings'),
               subtitle: const Text('Restore ₹10,00,000 cash, clear orders'),
               onTap: () => _confirmReset(context, services),

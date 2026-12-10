@@ -6,6 +6,8 @@ import 'package:trading_app/features/trading/order.dart';
 import 'package:trading_app/features/trading/order_rules.dart';
 import 'package:trading_app/features/trading/portfolio_controller.dart';
 import 'package:trading_app/features/trading/portfolio_repository.dart';
+import 'package:trading_app/features/trading/trade_charges.dart';
+import 'package:trading_app/features/trading/wallet_transaction.dart';
 import 'package:trading_app/market/price_store.dart';
 
 import '../helpers/fake_market_feed.dart';
@@ -174,6 +176,65 @@ void main() {
       final fresh = newController(JsonStore(await SharedPreferences.getInstance()));
       expect(fresh.balance, PortfolioController.initialBalance);
       expect(fresh.holdings, isEmpty);
+    });
+
+    test('wallet top-up updates balance, records ledger tx and persists', () async {
+      expect(
+        portfolio.topUp(amount: Money.zero),
+        isNotNull,
+      );
+      expect(
+        portfolio.topUp(
+          amount: const Money.rupees(50000),
+          method: 'UPI • Instant',
+        ),
+        isNull,
+      );
+      expect(
+        portfolio.balance,
+        PortfolioController.initialBalance + const Money.rupees(50000),
+      );
+      expect(portfolio.transactions, hasLength(1));
+      expect(portfolio.transactions.first.type, WalletTransactionType.deposit);
+
+      feed.tick('TCS', '3400.00');
+      fill(OrderSide.buy, 'TCS', 2);
+      expect(portfolio.ordersFor('TCS'), hasLength(1));
+      expect(portfolio.transactions, hasLength(2));
+      await store.flush();
+
+      final restored = newController(store);
+      expect(restored.balance, portfolio.balance);
+      expect(restored.transactions, hasLength(2));
+      expect(restored.transactions.last.type, WalletTransactionType.deposit);
+    });
+
+    test('computes NSE delivery charges accurately with 3-month zero brokerage',
+        () {
+      const tradeValue = Money.rupees(100000); // ₹1,00,000
+      final buyZero = TradeCharges.compute(
+        side: OrderSide.buy,
+        tradeValue: tradeValue,
+        zeroBrokerage: true,
+      );
+      // Standard brokerage: min(0.03% of 1,00,000 = ₹30, ₹20) = ₹20.00
+      expect(buyZero.standardBrokerage, const Money.rupees(20));
+      expect(buyZero.brokerage, Money.zero);
+      expect(buyZero.brokerageSaved, const Money.rupees(20));
+      expect(buyZero.stt, const Money.rupees(100)); // 0.1%
+      expect(buyZero.nseCharges, Money.parse('2.97')); // 0.00297%
+      expect(buyZero.stampDuty, const Money.rupees(15)); // 0.015% buy only
+      expect(buyZero.sebiCharges, Money.parse('0.10')); // 0.0001%
+      expect(buyZero.ipftCharges, Money.parse('0.10')); // 0.0001%
+
+      final sellStd = TradeCharges.compute(
+        side: OrderSide.sell,
+        tradeValue: const Money.rupees(10000),
+        zeroBrokerage: false,
+      );
+      expect(sellStd.brokerage, Money.parse('3.00')); // 0.03% < ₹20
+      expect(sellStd.brokerageSaved, Money.zero);
+      expect(sellStd.stampDuty, Money.zero); // Buy only
     });
   });
 }

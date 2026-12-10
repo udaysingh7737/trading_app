@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/market/instrument.dart';
+import 'package:trading_app/market/market_history_service.dart';
 import 'package:trading_app/market/mock_market_feed.dart';
 import 'package:trading_app/market/quote.dart';
 import 'package:trading_app/market/price_store.dart';
@@ -106,6 +107,44 @@ void main() {
 
     test('unknown symbol lookups fail loudly', () {
       expect(() => store.watch('NOPE'), throwsArgumentError);
+    });
+
+    test('parses Yahoo Finance chart payload into exact integer paise', () {
+      final service = MarketHistoryService(prices: store, feed: feed);
+      const sampleJson = '''
+      {
+        "chart": {
+          "result": [{
+            "meta": {
+              "regularMarketPrice": 1666.5,
+              "chartPreviousClose": 1652.2,
+              "regularMarketDayHigh": 1681.6,
+              "regularMarketDayLow": 1660.1
+            },
+            "timestamp": [1796701500, 1796701800, 1796702100],
+            "indicators": {
+              "quote": [{
+                "close": [1655.0, null, 1666.5]
+              }]
+            }
+          }]
+        }
+      }
+      ''';
+      final series = service.parseYahooChart(
+        'ICICIBANK',
+        ChartRange.oneDay,
+        sampleJson,
+      );
+      expect(series, isNotNull);
+      expect(series!.currentPrice, Money.parse('1666.50'));
+      expect(series.previousClose, Money.parse('1652.20'));
+      expect(series.dayHigh, Money.parse('1681.60'));
+      expect(series.dayLow, Money.parse('1660.10'));
+      expect(series.points, hasLength(2));
+      expect(series.points.first.price, Money.parse('1655.00'));
+      expect(series.points.last.price, Money.parse('1666.50'));
+      service.dispose();
     });
   });
 }

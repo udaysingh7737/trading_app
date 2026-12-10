@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/app_services.dart';
 import '../../../app/theme.dart';
 import '../../../core/money/inr_format.dart';
 import '../../../core/widgets/common.dart';
 import '../order.dart';
+import 'charges_breakdown_card.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
   const OrderConfirmationScreen({super.key, required this.order});
@@ -28,8 +30,8 @@ class OrderConfirmationScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 children: [
                   const Icon(
-                    Icons.check_circle,
-                    size: 72,
+                    LucideIcons.circleCheck,
+                    size: 68,
                     color: AppColors.gain,
                   ),
                   const SizedBox(height: 12),
@@ -98,6 +100,13 @@ class OrderConfirmationScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (order.charges != null) ...[
+                    const SizedBox(height: 14),
+                    ChargesBreakdownCard(
+                      charges: order.charges!,
+                      initiallyExpanded: true,
+                    ),
+                  ],
                 ],
               ),
             ),

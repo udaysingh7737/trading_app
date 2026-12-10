@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/money/money.dart';
+import 'trade_charges.dart';
 
 enum OrderSide {
   buy('Buy'),
@@ -28,6 +29,7 @@ class Order {
     required this.executedAt,
     required this.balanceAfter,
     this.realizedPnl,
+    this.charges,
   });
 
   final String id;
@@ -45,6 +47,9 @@ class Order {
   /// For sells: proceeds minus the average cost of the shares sold.
   final Money? realizedPnl;
 
+  /// Brokerage and statutory NSE charge breakdown for this trade.
+  final TradeCharges? charges;
+
   /// `quantity × price`, exact.
   Money get value => price * quantity;
 
@@ -57,6 +62,7 @@ class Order {
         'executedAt': executedAt.millisecondsSinceEpoch,
         'balanceAfterPaise': balanceAfter.paise,
         if (realizedPnl != null) 'realizedPnlPaise': realizedPnl!.paise,
+        if (charges != null) 'charges': charges!.toJson(),
       };
 
   factory Order.fromJson(Map<String, dynamic> json) {
@@ -68,6 +74,7 @@ class Order {
     final executedAt = json['executedAt'];
     final balanceAfter = json['balanceAfterPaise'];
     final realized = json['realizedPnlPaise'];
+    final rawCharges = json['charges'];
     if (id is! String ||
         symbol is! String ||
         side is! String ||
@@ -87,6 +94,9 @@ class Order {
       executedAt: DateTime.fromMillisecondsSinceEpoch(executedAt),
       balanceAfter: Money.paise(balanceAfter),
       realizedPnl: realized is int ? Money.paise(realized) : null,
+      charges: rawCharges is Map<String, dynamic>
+          ? TradeCharges.fromJson(rawCharges)
+          : null,
     );
   }
 }

@@ -70,6 +70,14 @@ class PriceStore {
   /// Snapshot of the current quote for [symbol].
   Quote quoteOf(String symbol) => watch(symbol).value;
 
+  /// Seeds a real initial market snapshot (e.g. from historical/quote API)
+  /// without incrementing the live tick throughput counter.
+  void seedQuote(Quote quote) {
+    final notifier = _quotes[quote.symbol];
+    if (notifier == null) return;
+    notifier.value = quote;
+  }
+
   /// A listenable that fires when any of [symbols] ticks.
   Listenable watchAll(Iterable<String> symbols) =>
       Listenable.merge([for (final s in symbols) watch(s)]);

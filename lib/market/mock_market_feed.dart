@@ -59,6 +59,9 @@ class MockMarketFeed implements MarketFeed {
         )),
         _lastPricePaise = {
           for (final i in instruments) i.symbol: i.previousClose.paise,
+        },
+        _referencePricePaise = {
+          for (final i in instruments) i.symbol: i.previousClose.paise,
         };
 
   final Duration heartbeat;
@@ -67,6 +70,7 @@ class MockMarketFeed implements MarketFeed {
   final ValueNotifier<double> _rate;
   final ValueNotifier<FeedStatus> _status = ValueNotifier(FeedStatus.paused);
   final Map<String, int> _lastPricePaise;
+  final Map<String, int> _referencePricePaise;
   final StreamController<List<PriceTick>> _controller =
       StreamController.broadcast();
   final Stopwatch _clock = Stopwatch();
@@ -168,9 +172,22 @@ class MockMarketFeed implements MarketFeed {
   @visibleForTesting
   void emitTicks(int count) => _emit(count);
 
+  /// Re-anchors the simulated random walk to a fetched live market price and
+  /// previous close so simulated ticks move around real prices.
+  void reanchorPrice(String symbol, Money previousClose, Money ltp) {
+    if (!_lastPricePaise.containsKey(symbol)) return;
+    if (previousClose.isPositive) {
+      _referencePricePaise[symbol] = previousClose.paise;
+    }
+    if (ltp.isPositive) {
+      _lastPricePaise[symbol] = ltp.paise;
+    }
+  }
+
   PriceTick _nextTick(Instrument instrument, DateTime timestamp) {
     final tickPaise = Instruments.tickSize.paise;
-    final reference = instrument.previousClose.paise;
+    final reference =
+        _referencePricePaise[instrument.symbol] ?? instrument.previousClose.paise;
     final current = _lastPricePaise[instrument.symbol]!;
     final rate = _rate.value;
 
