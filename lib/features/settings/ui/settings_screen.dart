@@ -473,7 +473,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       subtitle: Text(
                         settings.supportTickets.isEmpty
-                            ? 'Contact support or report an issue'
+                            ? '24×7 helpline, callback & support tickets'
                             : '${settings.supportTickets.length} submitted '
                                 '${settings.supportTickets.length == 1 ? 'ticket' : 'tickets'}',
                         style: TextStyle(
@@ -765,6 +765,8 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _CustomerCareHelplineCard(settings: settings),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -955,6 +957,231 @@ class _SupportFormScreenState extends State<SupportFormScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CustomerCareHelplineCard extends StatelessWidget {
+  const _CustomerCareHelplineCard({required this.settings});
+
+  final SettingsController settings;
+
+  Future<void> _copy(BuildContext context, String label, String value) async {
+    Haptics.selection();
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$label copied: $value')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            palette.accent.withValues(alpha: palette.isLight ? 0.12 : 0.16),
+            palette.surface,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: palette.accent.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: palette.accent.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  LucideIcons.phoneCall,
+                  size: 18,
+                  color: palette.accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Customer Care & Helpline',
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Dedicated trading & account support',
+                      style: TextStyle(
+                        color: palette.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: palette.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: palette.accent.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Text(
+                  '24×7 Available',
+                  style: TextStyle(
+                    color: palette.accent,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _HelplineRow(
+            icon: LucideIcons.phone,
+            title: '24×7 Toll-Free Helpline',
+            value: '1800-021-8723',
+            subtitle: 'Orders, account & urgent queries',
+            onCopy: () => _copy(context, 'Toll-free helpline', '1800-021-8723'),
+          ),
+          Divider(height: 18, color: palette.border),
+          _HelplineRow(
+            icon: LucideIcons.clock,
+            title: 'Priority Trading Desk',
+            value: '+91 22 4890 0210',
+            subtitle: 'Mon–Fri · 8:30 AM – 6:00 PM IST',
+            onCopy: () => _copy(context, 'Trading desk number', '+91 22 4890 0210'),
+          ),
+          Divider(height: 18, color: palette.border),
+          _HelplineRow(
+            icon: LucideIcons.mail,
+            title: 'Customer Care Email',
+            value: 'care@021trade.in',
+            subtitle: 'Typical response under 2 hours',
+            onCopy: () => _copy(context, 'Support email', 'care@021trade.in'),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              icon: const Icon(LucideIcons.messageSquare, size: 16),
+              label: const Text('Request Instant Callback'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: palette.accent,
+                side: BorderSide(color: palette.accent.withValues(alpha: 0.5)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () {
+                Haptics.medium();
+                settings.submitSupportTicket(
+                  category: 'Orders & Wallet',
+                  subject: 'Customer Care Callback Request',
+                  message:
+                      'Requested priority callback from Customer Care Helpline.',
+                );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Callback requested! Our specialist will call within 10 mins.',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HelplineRow extends StatelessWidget {
+  const _HelplineRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.onCopy,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final String subtitle;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: palette.textSecondary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: palette.textSecondary,
+                  fontSize: 11.5,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                value,
+                style: AppText.numeric.copyWith(
+                  color: palette.textPrimary,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  color: palette.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: 'Copy',
+          icon: Icon(
+            LucideIcons.copy,
+            size: 16,
+            color: palette.accent,
+          ),
+          onPressed: onCopy,
+        ),
+      ],
     );
   }
 }

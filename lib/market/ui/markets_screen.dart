@@ -101,22 +101,43 @@ class _MarketsScreenState extends State<MarketsScreen> {
         children: [
           BlendedHeader(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const UserAvatarMenu(),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Markets',
-                      style: TextStyle(
-                        color: palette.textPrimary,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Markets',
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.35,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Live Stock Market Insights',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.textSecondary.withValues(alpha: 0.85),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w400,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(width: 12),
                   CircleActionButton(
                     icon: _searching ? LucideIcons.x : LucideIcons.search,
                     tooltip: _searching ? 'Close search' : 'Search stocks',
@@ -176,9 +197,11 @@ class _MarketsScreenState extends State<MarketsScreen> {
               ),
             const _MarketSummaryCard(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
               child: Row(
                 children: [
+                  const _SignalBarsIcon(),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _query.trim().isEmpty
@@ -240,7 +263,6 @@ class _MarketsScreenState extends State<MarketsScreen> {
                 ],
               ),
             ),
-            const Divider(),
             Expanded(
               child: visible.isEmpty
                   ? EmptyState(
@@ -256,8 +278,9 @@ class _MarketsScreenState extends State<MarketsScreen> {
                       ),
                     )
                   : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                       itemCount: visible.length,
-                      separatorBuilder: (_, __) => const Divider(),
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final instrument = visible[index];
                         return MarketRow(
@@ -279,21 +302,29 @@ class _MarketSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.border),
-      ),
-      child: const Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FeedStatusBar(),
-          Divider(),
-          _IndicesStrip(),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                palette.accent.withValues(alpha: palette.isLight ? 0.10 : 0.14),
+                palette.surface,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: palette.accent.withValues(alpha: 0.25),
+            ),
+          ),
+          child: const FeedStatusBar(),
+        ),
+        const _IndicesStrip(),
+      ],
     );
   }
 }
@@ -304,15 +335,28 @@ class _IndicesStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < MarketIndexSpec.all.length; i++) ...[
-            if (i > 0) Container(width: 1, color: palette.border),
-            Expanded(child: _IndexTile(spec: MarketIndexSpec.all[i])),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < MarketIndexSpec.all.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: _IndexTile(spec: MarketIndexSpec.all[i]),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -505,29 +549,37 @@ class _MarketRowState extends State<MarketRow> {
   @override
   Widget build(BuildContext context) {
     final quote = AppScope.of(context).prices.watch(widget.instrument.symbol);
+    final palette = AppPalette.of(context);
 
     return RepaintBoundary(
-      child: InkWell(
-        onTap: () {
-          Haptics.light();
-          OrderTicketScreen.open(context, widget.instrument.symbol);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          child: ValueListenableBuilder<Quote>(
-            valueListenable: quote,
-            builder: (context, q, _) {
-              _history.push(q.ltp.paise);
-              final sparkPositive = q.direction == PriceDirection.unchanged
-                  ? q.change.paise >= 0
-                  : q.direction == PriceDirection.up;
-              final sparkColor =
-                  sparkPositive ? AppColors.gain : AppColors.loss;
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: palette.border),
+        ),
+        child: InkWell(
+          onTap: () {
+            Haptics.light();
+            OrderTicketScreen.open(context, widget.instrument.symbol);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: ValueListenableBuilder<Quote>(
+              valueListenable: quote,
+              builder: (context, q, _) {
+                _history.push(q.ltp.paise);
+                final sparkPositive = q.direction == PriceDirection.unchanged
+                    ? q.change.paise >= 0
+                    : q.direction == PriceDirection.up;
+                final sparkColor =
+                    sparkPositive ? AppColors.gain : AppColors.loss;
 
-              return Row(
-                children: [
-                  CompanyLogo(symbol: widget.instrument.symbol, size: 34),
-                  const SizedBox(width: 11),
+                return Row(
+                  children: [
+                    CompanyLogo(symbol: widget.instrument.symbol, size: 38),
+                    const SizedBox(width: 11),
                   Expanded(
                     flex: 42,
                     child: Column(
@@ -608,6 +660,7 @@ class _MarketRowState extends State<MarketRow> {
             },
           ),
         ),
+      ),
       ),
     );
   }

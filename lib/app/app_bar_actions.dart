@@ -32,30 +32,35 @@ class NotificationBellButton extends StatelessWidget {
             ),
             if (unread > 0)
               Positioned(
-                right: -2,
-                top: -2,
+                right: -3,
+                top: -3,
                 child: IgnorePointer(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
+                      horizontal: 4,
                       vertical: 1.5,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.loss,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: AppPalette.of(context).background,
                         width: 1.5,
                       ),
                     ),
-                    constraints: const BoxConstraints(minWidth: 18),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       unread > 9 ? '9+' : '$unread',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: AppText.numeric.copyWith(
                         color: Colors.white,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w700,
+                        height: 1.05,
                       ),
                     ),
                   ),
@@ -186,14 +191,9 @@ class UserAvatarMenu extends StatelessWidget {
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.accentGlow.withValues(alpha: 0.28),
-                  const Color(0xFF1D4ED8).withValues(alpha: 0.28),
-                ],
+              shape: BoxShape.circle,
+              color: palette.accent.withValues(
+                alpha: palette.isLight ? 0.12 : 0.14,
               ),
               border: Border.all(
                 color: palette.accent.withValues(alpha: 0.45),
@@ -203,9 +203,10 @@ class UserAvatarMenu extends StatelessWidget {
             child: Text(
               profile.initials,
               style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 13.5,
+                color: palette.accent,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
+                letterSpacing: 0.2,
               ),
             ),
           ),

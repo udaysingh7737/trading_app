@@ -254,9 +254,12 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Support form
+    // Support form & Customer Care Helpline
     await tester.tap(find.text('Help & Support'));
     await tester.pumpAndSettle();
+    expect(find.text('Customer Care & Helpline'), findsOneWidget);
+    expect(find.text('1800-021-8723'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Submit request'), 200);
     await tester.enterText(
       find.widgetWithText(TextField, 'Subject'),
       'Wallet question',
@@ -266,6 +269,8 @@ void main() {
       'Checking simulated top-up limits for testing.',
     );
     await tester.tap(find.text('Submit request'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(find.text('RECENT REQUESTS'), findsOneWidget);
   });

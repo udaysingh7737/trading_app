@@ -1,186 +1,109 @@
-# Trading App (Flutter)
+# 021 Trade (Flutter)
 
-A simulated equities trading app: multiple watchlists, a live market overview
-driven by a mock real-time feed, a Buy/Sell ticket, and a holdings view with
-live P&L. No backend; everything runs on-device.
+A simulated Indian equities and mutual funds trading app built with Flutter: a live market overview driven by a configurable mock real-time feed, multi-watchlist management, a live-priced Buy/Sell ticket with order validation and charges breakdown, and a holdings portfolio with real-time P&L. Runs completely locally with no backend required.
 
-Stocks: `RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK`
+**Stocks:** `RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK`
 
 ## Run
 
-Requires Flutter **3.27+** (stable).
+Requires Flutter (stable channel, Dart SDK `^3.5.0`).
 
 ```bash
 flutter pub get && flutter run
 ```
 
-That's all. The only dependency is `shared_preferences`. You get ₹10,00,000
-of virtual cash on first launch.
+No external backend or API keys are required. You start with **₹10,00,000** in simulated cash on first launch.
 
-Tests:
+### Analyze & Test
 
 ```bash
+flutter analyze
 flutter test
 ```
 
-### Tick rate
+### Tick Rate & Stress Testing
 
-The default is 2 ticks/sec per stock (20/sec overall). You can change it:
+Default rate is **2 ticks/sec per stock** (**20 ticks/sec** total across all 10 stocks). You can adjust it anytime:
 
-- **At runtime:** Markets tab → tune icon (top right) → pick 0.5–20 ticks/sec
-  per stock. 20/s × 10 stocks = 200 ticks/sec, which is the stress test. The
-  same sheet pauses the feed and resets the wallet.
+- **In-app:** **Markets** tab → sliders button (top right) → pick `0.5`, `1`, `2`, `5`, `10`, or `20` ticks/sec per stock (`20/s × 10 = 200 ticks/sec` stress mode), pause/resume the feed, or reset the wallet.
 - **At build time:** `flutter run --dart-define=TICK_RATE=10`
 - **In code:** `FeedConfig` in `lib/market/mock_market_feed.dart`
 
-The Markets header shows the configured rate and the **measured** ticks/sec
-the app is actually applying.
+The Markets status pill displays both the configured rate and the measured `ticks/s` applied by `PriceStore`.
 
-## Features
+## Core Assignment & App Features
 
-| Tab | What it does |
+| Area | Highlights |
 |---|---|
-| **Watchlist** | Create, rename and delete watchlists (chips at the top). Add stocks from a picker with live prices. Drag ≡ to reorder, swipe left to remove (with undo). Tap a row to open the ticket. Saved across restarts. |
-| **Markets** | All 10 stocks: LTP, high/low, change and change %. The LTP cell flashes green on an up-tick and red on a down-tick. |
-| **Ticket** | Buy/Sell toggle and quantity field. LTP, order value and balance-after update live. Errors show inline. The order fills at the LTP at the moment you submit, then a confirmation screen opens. |
-| **Holdings** | Summary at the top (invested, current value, total P&L in ₹ and %, cash). Each row shows qty, avg cost, LTP, invested, value and P&L in ₹ and %. Sort by P&L (default, descending), value or symbol; tap the active sort again to flip direction. Order history is behind the receipt icon. |
+| **Markets** | Indices (`SENSEX`, `NIFTY 50`, `BANK NIFTY` with read-only interactive `IndexDetailScreen`), live `FeedStatusBar`, search, sort, company logos, live sparklines, and green/red `PriceFlash` LTP updates across all 10 stocks. |
+| **Portfolio (Holdings)** | Live aggregate summary (Invested, Current Value, Total P&L in ₹ & %, Available Cash), Wallet Top-Up sheet, Order History & Transaction Details, sort by P&L (default descending), Value, or Symbol, empty state, and per-holding real-time P&L cards. |
+| **Buy / Sell Ticket** | Tapping a stock in Markets, Watchlist, or Portfolio opens its Stock Detail view (`OrderTicketScreen`) with TradingView chart, indicators, OHLC/Market Depth, and **Buy / Sell** actions leading to `PlaceOrderScreen`. Displays live LTP & projected order value, 3-Month Zero Brokerage & statutory charges breakdown, inline quantity/balance/held-qty validation, instant-LTP execution, and `OrderConfirmationScreen`. |
+| **Watchlist** | Create, rename, and delete multiple watchlists (`WatchlistController`). Add/remove stocks via the 10-stock `StockPickerSheet`, drag-to-reorder rows with stable symbol keys, swipe-to-remove with undo, mini index strip, and empty states. Persisted across restarts. |
+| **MFs** | Mutual Funds section (`MutualFundsScreen` & `MutualFundDetailScreen`) with holdings dashboard, fund exploration, and SIP management. |
+| **Alerts, Account & Security** | Price-change and order notifications (`NotificationsScreen` + `flutter_local_notifications` with deep links), Dark / OLED Black / Light themes (`AppPalette`), User Profile editor, 4-digit PIN + biometric unlock (`local_auth`) with Forgot PIN flow, Privacy Policy, and Help & Support with 24×7 Customer Care Helpline. |
 
 ## Architecture
 
-```
+```text
 lib/
-  main.dart                 Loads prefs, builds AppServices, runApp
-  app/                      Composition root (AppServices + AppScope), theme, shell
+  main.dart                 Loads SharedPreferences, creates AppServices, starts TradingApp
+  app/                      AppScope & AppServices, theme/palettes, HomeShell, animated nav icons, splash screen
   core/
-    money/                  Money (integer paise), Percent, INR formatting
-    persistence/            JsonStore (shared_preferences wrapper)
-    widgets/                PriceFlash, ChangeText, EmptyState, …
-  market/                   Instruments, Quote, MarketFeed, MockMarketFeed, PriceStore
-    ui/                     Markets screen, feed debug sheet
+    money/                  Money (integer paise), Percent, Indian digit grouping formatter
+    persistence/            JsonStore (SharedPreferences wrapper with corruption recovery)
+    widgets/                PriceFlash, sparklines, TradingView WebView chart, interactive chart, logos, haptics
+  market/                   Instruments (10 NSE stocks), IndexSpec, Quote, MarketFeed, MockMarketFeed, PriceStore, history
+    ui/                     MarketsScreen, FeedSettingsSheet, IndexDetailScreen
   features/
-    watchlist/              Model, repository, controller, ui/
-    trading/                Order, Holding, OrderRules, PortfolioController, ui/ (ticket, confirmation, history)
-    holdings/               HoldingsViewModel (sorting + totals), ui/
-test/                       Unit tests for each layer, plus widget/E2E flows
+    watchlist/              Watchlist model, repository, controller, StockPickerSheet, WatchlistRow, WatchlistScreen
+    trading/                Order, Holding, OrderRules, TradeCharges, WalletTransaction, PortfolioController/Repository
+      ui/                   OrderTicketScreen, PlaceOrderScreen, OrderConfirmationScreen, OrderHistoryScreen, WalletTopUpSheet
+    holdings/               HoldingsViewModel (live sorting + totals), HoldingRow, HoldingsScreen
+    mutual_funds/           MutualFund model, MutualFundController, MutualFundsScreen, MutualFundDetailScreen
+    notifications/          NotificationItem, PriceAlertService, NotificationsScreen
+    settings/               SettingsController, SettingsScreen (Customer Care Helpline + tickets), PinLockScreen
+test/
+  core/                     Money & INR formatting unit tests
+  features/                 Watchlist controller, trading/order rules, and holdings view-model unit tests
+  market/                   MockMarketFeed & PriceStore resilience tests
+  helpers/                  FakeMarketFeed for deterministic widget tests
+  widget_test.dart          End-to-end widget tests for Watchlist, Markets, Ticket, Holdings, MFs, Alerts, Settings & PIN
 ```
 
-State management is plain Flutter: `ChangeNotifier`/`ValueNotifier` with
-`ListenableBuilder`/`ValueListenableBuilder`, and an `InheritedWidget`
-(`AppScope`) for dependency injection. With no framework in the way, it's
-easy to see exactly what rebuilds on each tick. The domain layers (money,
-feed, rules, controllers) are UI-free and unit-tested.
+### Dependencies
 
-### Data flow for prices
+From `pubspec.yaml`:
 
+- `shared_preferences` — local JSON persistence for watchlists, wallet/holdings/orders, mutual funds, settings, and notifications
+- `lucide_icons_flutter` — consistent vector iconography across screens
+- `cached_network_image` — cached company logo rendering
+- `webview_flutter` — interactive TradingView Lightweight Charts rendering
+- `flutter_local_notifications` — local price/order notifications with payload navigation
+- `local_auth` — biometric unlock support alongside 4-digit app PIN
+
+### Data Flow & Performance
+
+```text
+MockMarketFeed ──batched ticks──▶ PriceStore ──ValueNotifier<Quote> per symbol──▶ Row Widgets
+ (60 Hz heartbeat)             (single source)                                 (RepaintBoundary)
 ```
-MockMarketFeed ──batches of ticks──▶ PriceStore ──ValueNotifier<Quote> per symbol──▶ rows
-  (one 60 Hz heartbeat)               (single source of truth)        (each row watches one symbol)
-```
 
-- **Single source.** `PriceStore` is the only place prices live. Watchlists,
-  Markets, the ticket, holdings and order execution all read from it.
-- **Targeted rebuilds.** There is one `ValueNotifier<Quote>` per symbol. A TCS
-  tick rebuilds only TCS widgets. Screens rebuild only on structural changes.
-  Each row sits behind a `RepaintBoundary`, so a flash repaints that row only.
-- **Under load.** The feed runs one heartbeat timer whatever the rate. Each
-  beat emits the ticks that are due as one batch, so 200 ticks/sec costs about
-  the same as 20. Several ticks for a symbol within one frame mark its widget
-  dirty more than once, but Flutter still rebuilds it only once. After a stall
-  (debugger, background), the feed caps the catch-up burst. Text uses tabular
-  figures so columns don't jitter.
-- **Correct bindings.** Rows find their notifier by symbol and are keyed by
-  `watchlistId/symbol`. After a reorder, the row widget moves with its data,
-  so it never shows another stock's ticks. A removed row disposes its
-  listeners. Two watchlists holding the same stock share one notifier, so
-  their prices always match.
-- **Never stale.** The store keeps updating while a screen is off-screen, so
-  coming back to a tab shows current prices. Tabs aren't kept alive in an
-  `IndexedStack`, so hidden tabs don't do any work. The feed pauses while the
-  app is in the background.
-- **Robust.** The store drops malformed ticks (unknown symbol, non-positive
-  price) and contains feed errors, so the price pipeline keeps running.
+- **Single source of truth:** `PriceStore` maintains one `ValueNotifier<Quote>` per symbol for the entire app (`Markets`, `Watchlist`, `Portfolio`, `PlaceOrderScreen`, `PriceAlertService`).
+- **Targeted rebuilds:** Ticking a symbol rebuilds only widgets listening to that symbol inside isolated `RepaintBoundary` layers, avoiding full-list rebuilds even at 50–200 ticks/sec.
+- **Correct rebinds:** `WatchlistRow` keys rows by watchlist and symbol and resets `PriceFlash` cleanly in `didUpdateWidget` after drags or removals.
+- **Exact money math:** `Money` stores integer paise without `double` arithmetic in balances, average cost, or P&L calculations. `PortfolioController.placeOrder` re-reads live `PriceStore` LTP and re-validates balance/holdings at submission time before committing atomically via `JsonStore`.
 
-### Mock feed realism
+## Expected Scenario Coverage
 
-Prices follow a Gaussian random walk scaled by `1/√rate`, so volatility per
-second stays the same at any tick rate. A mild pull back towards the previous
-close stops prices drifting too far. Every price is rounded to the NSE tick
-size (₹0.05) and clamped to a ±10% circuit band. Each tick goes to a randomly
-chosen stock, so arrivals are irregular like a real tape.
-
-### Money and decimals
-
-- `Money` stores **integer paise**. It never uses `double`, so
-  `₹0.10 + ₹0.20 == ₹0.30` and `qty × LTP` is exact. Amounts are parsed from
-  strings without doubles too.
-- A `Holding` stores **total invested**, not an average price. The average is
-  derived (`invested ÷ qty`, rounded half away from zero) only for display, so
-  repeated buys can't build up rounding drift.
-- A sell releases cost by the average-cost method (`invested × sold ÷ qty`,
-  multiplied before dividing). Selling the whole position releases exactly
-  `invested`. Realised P&L is recorded on the order.
-- Percentages are integer hundredths of a percent.
-- Formatting uses Indian digit grouping (`₹12,34,567.80`) and is written by
-  hand, so the output doesn't depend on locale.
-- The simulator uses doubles to *generate* moves, but every price it emits is
-  whole paise.
-
-### Orders and validation
-
-- `OrderRules` is pure Dart, so it's easy to test. It rejects empty, zero,
-  negative, fractional (`1.5` and `2.0`), non-numeric and oversized
-  (> 1,00,000) quantities, each with its own message. The field accepts `-`
-  and `.` so the app can explain why they're invalid instead of silently
-  ignoring the keystroke.
-- Buys are checked against the wallet balance; sells against the quantity
-  held.
-- On submit, `PortfolioController.placeOrder` reads the LTP from the
-  `PriceStore` **at that instant** and runs every check again against that
-  price. The fill price never comes from what the UI drew a frame earlier. If
-  the price moved enough to fail a check, the order is rejected inline. A
-  double tap can't submit twice.
-
-### Persistence
-
-- Each feature saves to one JSON document through `JsonStore`:
-  `watchlists.v1` holds watchlists and the selected list; `portfolio.v1`
-  holds wallet, holdings and orders together. Because each is a single
-  document, a debited balance can't be saved without its holding.
-- Writes are queued so they finish in the order they were made.
-- Corrupt or unexpected data is logged and replaced with defaults instead of
-  crashing. Loaded data is cleaned: unknown symbols, duplicate symbols and
-  duplicate ids are dropped. The keys are versioned for future migrations.
-- Order history is capped at the last 500 orders.
-
-## How each expected scenario is covered
-
-| Scenario | Where |
+| Scenario | Implementation & Tests |
 |---|---|
-| Watchlists restored after restart | `WatchlistRepository`; `watchlist_controller_test` (restart simulation) |
-| Reorder keeps live binding correct | Symbol-keyed rows + per-symbol notifiers; `PriceFlash.didUpdateWidget` resets on rebind |
-| Removed stock stops updating, gone after restart | Row disposes listeners; persisted immediately; tested |
-| Same stock in two lists shows identical prices | Same `ValueNotifier` instance; `market_test` |
-| Empty watchlist / no watchlists / no holdings | `EmptyState` in each screen; widget test |
-| Row tap → ticket pre-filled | Watchlist, Markets and Holdings rows |
-| Only affected cells change | Per-symbol `ValueListenableBuilder` + `RepaintBoundary`; `market_test` |
-| Smooth at 50+ ticks/s | Batched heartbeat, per-frame coalescing; try 20/s per stock |
-| Up vs down flash colours | `PriceFlash` (green/red) |
-| Prices current after navigating back | `PriceStore` lives for the app's lifetime |
-| Ticket updates live | Ticket listens to quote + qty + portfolio; widget test |
-| Over-balance / over-held blocked | `OrderRules.check`; unit and widget tests |
-| Buy updates balance, holding, avg | `trading_test` |
-| Fractional/negative/zero blocked | `OrderRules.parseQuantity`; unit and widget tests |
-| No float drift | `Money`; `money_test` (1000 × ₹0.10 == ₹100) |
-| Sell to zero removes holding | `trading_test`, `holdings_test` |
-| P&L updates without re-rendering list | `HoldingsViewModel` notifies only when order changes; `holdings_test` |
-| Sorted by P&L reorders live | `holdings_test` (loss → gain crossing) |
-| Summary == sum of rows | Same quotes, same frame; `holdings_test`, widget test |
-
-## Trade-offs and possible extensions
-
-- No state-management package: the app is small enough that plain notifiers
-  are clearer. A larger app might move to Riverpod or Bloc.
-- Market orders only, with no brokerage or taxes. Limit orders, charges and
-  per-order P&L reports would fit into `OrderRules` and `PortfolioController`.
-- `MarketFeed` is an interface, so a WebSocket feed could replace the mock
-  without changing the UI.
+| Watchlists & stocks persist across restarts | `WatchlistRepository` (`JsonStore`); `test/features/watchlist_controller_test.dart` |
+| Reorder keeps live price binding accurate | Symbol-keyed rows + `PriceFlash.didUpdateWidget`; `watchlist_controller_test.dart` |
+| Removed stock stops receiving ticks & stays deleted | Listener disposal on unmount + immediate persistence |
+| Same stock across two watchlists shares identical live prices | Shared `ValueNotifier<Quote>` per symbol; `test/market/market_test.dart` |
+| Empty watchlist & empty holdings states | `EmptyState` across Watchlist & Holdings; `test/widget_test.dart` |
+| Row tap pre-fills stock for Buy/Sell | `Markets`, `Watchlist`, and `Holdings` rows navigate with selected symbol |
+| Stress tick rate (50–200 ticks/sec) stays responsive | Single 60 Hz batched heartbeat in `MockMarketFeed`; `FeedSettingsSheet` |
+| Up vs down tick flash colors | `PriceFlash` (green up / red down fade); `test/widget_test.dart` |
+| Live ticket updates, balance/qty/fractional guards & decimal precision | `OrderRules`, `Money`, `PlaceOrderScreen`; `test/core/money_test.dart`, `test/features/trading_test.dart` |
+| Live P&L sorting & aggregate total accuracy | `HoldingsViewModel`; `test/features/holdings_test.dart`, `test/widget_test.dart` |

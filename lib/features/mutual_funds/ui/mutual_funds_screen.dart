@@ -46,32 +46,43 @@ class _MutualFundsScreenState extends State<MutualFundsScreen> {
         children: [
           BlendedHeader(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  const UserAvatarMenu(),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           'Mutual Funds',
                           style: TextStyle(
                             color: palette.textPrimary,
-                            fontSize: 26,
+                            fontSize: 21,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
+                            letterSpacing: -0.35,
+                            height: 1.15,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           'Direct · Zero Commission',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: palette.textSecondary,
-                            fontSize: 12,
+                            color: palette.textSecondary.withValues(alpha: 0.85),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w400,
+                            height: 1.2,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 12),
                   CircleActionButton(
                     icon: _searching ? LucideIcons.x : LucideIcons.search,
                     tooltip: _searching ? 'Close search' : 'Search funds',

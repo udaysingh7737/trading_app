@@ -4,6 +4,7 @@
 *.pyc
 *.swp
 .DS_Store
+**/.DS_Store
 .atom/
 .build/
 .buildlog/
@@ -16,6 +17,7 @@ migrate_working_dir/
 .env
 .env.*
 key.properties
+**/key.properties
 **/*.keystore
 **/*.jks
 
@@ -35,6 +37,11 @@ key.properties
 **/ios/Pods/
 **/ios/.symlinks/
 **/macos/Flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/windows/flutter/ephemeral/
+**/android/**/GeneratedPluginRegistrant.*
+**/ios/**/GeneratedPluginRegistrant.*
+.fvm/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -48,8 +55,11 @@ key.properties
 app.*.symbols
 app.*.map.json
 *.apk
+**/*.apk
 *.aab
+**/*.aab
 *.ipa
+**/*.ipa
 
 # Android / Gradle generated artifacts
 /android/.gradle/

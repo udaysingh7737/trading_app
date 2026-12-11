@@ -90,7 +90,7 @@ class ChangeBadge extends StatelessWidget {
   }
 }
 
-/// Soft blended glass squircle button used in screen headers (search, alerts, etc.).
+/// Rounded-square icon button used in screen headers (search, filters, alerts).
 class CircleActionButton extends StatelessWidget {
   const CircleActionButton({
     super.key,
@@ -108,21 +108,21 @@ class CircleActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final radius = BorderRadius.circular(13);
+    final radius = BorderRadius.circular(11);
     return Tooltip(
       message: tooltip,
       child: Material(
         color: active
-            ? AppColors.accentGlow.withValues(alpha: 0.16)
+            ? palette.accent.withValues(alpha: palette.isLight ? 0.14 : 0.16)
             : palette.surfaceElevated.withValues(
-                alpha: palette.isLight ? 0.78 : 0.65,
+                alpha: palette.isLight ? 0.85 : 0.65,
               ),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
             color: active
                 ? palette.accent.withValues(alpha: 0.45)
-                : palette.border.withValues(alpha: 0.65),
+                : palette.border,
           ),
         ),
         child: InkWell(
@@ -143,7 +143,7 @@ class CircleActionButton extends StatelessWidget {
   }
 }
 
-/// Blended ambient-gradient header container for top-level tab AppBars.
+/// Seamless header container that integrates naturally into the screen background.
 class BlendedHeader extends StatelessWidget {
   const BlendedHeader({super.key, required this.child});
 
@@ -158,9 +158,12 @@ class BlendedHeader extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            palette.accent.withValues(alpha: palette.isLight ? 0.06 : 0.09),
+            palette.accent.withValues(
+              alpha: palette.isLight ? 0.04 : 0.045,
+            ),
             palette.background.withValues(alpha: 0.0),
           ],
+          stops: const [0.0, 0.9],
         ),
       ),
       child: SafeArea(bottom: false, child: child),

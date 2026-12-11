@@ -1,8 +1,5 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/widgets/haptics.dart';
 import '../features/holdings/ui/holdings_screen.dart';
@@ -11,6 +8,7 @@ import '../features/watchlist/ui/watchlist_screen.dart';
 import '../market/instrument.dart';
 import '../market/market_feed.dart';
 import '../market/ui/markets_screen.dart';
+import 'animated_nav_icon.dart';
 import 'app_services.dart';
 import 'theme.dart';
 
@@ -82,90 +80,52 @@ class _TradingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            palette.background.withValues(alpha: 0.0),
-            palette.background.withValues(alpha: 0.92),
-            palette.background,
-          ],
-          stops: const [0.0, 0.38, 1.0],
+        color: palette.navBar,
+        border: Border(
+          top: BorderSide(
+            color: palette.border.withValues(
+              alpha: palette.isLight ? 0.8 : 0.55,
+            ),
+            width: 0.75,
+          ),
         ),
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                height: 64,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      palette.surface.withValues(
-                        alpha: palette.isLight ? 0.90 : 0.82,
-                      ),
-                      palette.navBar.withValues(
-                        alpha: palette.isLight ? 0.96 : 0.92,
-                      ),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: palette.border.withValues(alpha: 0.8),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: palette.isLight ? 0.08 : 0.35,
-                      ),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+        child: SizedBox(
+          height: 62,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                _NavItem(
+                  tab: HomeTab.markets,
+                  label: 'Markets',
+                  selected: selected == HomeTab.markets,
+                  onTap: () => onSelected(HomeTab.markets),
                 ),
-                child: Row(
-                  children: [
-                    _NavItem(
-                      label: 'Markets',
-                      icon: LucideIcons.trendingUp,
-                      selectedIcon: LucideIcons.trendingUp,
-                      selected: selected == HomeTab.markets,
-                      onTap: () => onSelected(HomeTab.markets),
-                    ),
-                    _NavItem(
-                      label: 'Portfolio',
-                      icon: LucideIcons.wallet,
-                      selectedIcon: LucideIcons.wallet,
-                      selected: selected == HomeTab.holdings,
-                      onTap: () => onSelected(HomeTab.holdings),
-                    ),
-                    _NavItem(
-                      label: 'MFs',
-                      icon: LucideIcons.pieChart,
-                      selectedIcon: LucideIcons.pieChart,
-                      selected: selected == HomeTab.mutualFunds,
-                      onTap: () => onSelected(HomeTab.mutualFunds),
-                    ),
-                    _NavItem(
-                      label: 'Watchlist',
-                      icon: LucideIcons.bookmark,
-                      selectedIcon: LucideIcons.bookmark,
-                      selected: selected == HomeTab.watchlist,
-                      onTap: () => onSelected(HomeTab.watchlist),
-                    ),
-                  ],
+                _NavItem(
+                  tab: HomeTab.holdings,
+                  label: 'Portfolio',
+                  selected: selected == HomeTab.holdings,
+                  onTap: () => onSelected(HomeTab.holdings),
                 ),
-              ),
+                _NavItem(
+                  tab: HomeTab.mutualFunds,
+                  label: 'MFs',
+                  selected: selected == HomeTab.mutualFunds,
+                  onTap: () => onSelected(HomeTab.mutualFunds),
+                ),
+                _NavItem(
+                  tab: HomeTab.watchlist,
+                  label: 'Watchlist',
+                  selected: selected == HomeTab.watchlist,
+                  onTap: () => onSelected(HomeTab.watchlist),
+                ),
+              ],
             ),
           ),
         ),
@@ -176,16 +136,14 @@ class _TradingNavBar extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
+    required this.tab,
     required this.label,
-    required this.icon,
-    required this.selectedIcon,
     required this.selected,
     required this.onTap,
   });
 
+  final HomeTab tab;
   final String label;
-  final IconData icon;
-  final IconData selectedIcon;
   final bool selected;
   final VoidCallback onTap;
 
@@ -193,56 +151,63 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final fg = selected ? palette.accent : palette.textSecondary;
+
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 52,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: selected
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: RadialGradient(
-                        radius: 0.95,
-                        colors: [
-                          AppColors.accentGlow.withValues(alpha: 0.32),
-                          AppColors.accentGlow.withValues(alpha: 0.10),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: palette.accent.withValues(alpha: 0.40),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.accentGlow.withValues(alpha: 0.22),
-                          blurRadius: 12,
-                        ),
-                      ],
-                    )
-                  : null,
-              child: Icon(
-                selected ? selectedIcon : icon,
-                size: 22,
-                color: fg,
+        borderRadius: BorderRadius.circular(14),
+        splashColor: palette.accent.withValues(alpha: 0.08),
+        highlightColor: Colors.transparent,
+        child: SizedBox.expand(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                width: 48,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: selected
+                      ? palette.accent.withValues(
+                          alpha: palette.isLight ? 0.13 : 0.14,
+                        )
+                      : Colors.transparent,
+                ),
+                child: AnimatedScale(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  scale: selected ? 1.05 : 1.0,
+                  child: AnimatedNavIcon(
+                    tab: tab,
+                    selected: selected,
+                    color: fg,
+                    size: 20,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: fg,
-                fontSize: 11.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  letterSpacing: 0.1,
+                  height: 1.2,
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

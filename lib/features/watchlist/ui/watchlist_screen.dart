@@ -99,11 +99,14 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               // Top Mini Indices Strip + Quick Actions
               BlendedHeader(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 12, 6),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      const UserAvatarMenu(),
+                      const SizedBox(width: 10),
                       const Expanded(child: _WatchlistIndicesBar()),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       CircleActionButton(
                         icon: LucideIcons.listPlus,
                         tooltip: controller.canCreate
@@ -114,7 +117,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                             : null,
                       ),
                       if (selected != null) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         PopupMenuButton<_WatchlistAction>(
                           tooltip: 'Watchlist options',
                           onSelected: (action) {
@@ -144,7 +147,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       const NotificationBellButton(),
                     ],
                   ),
